@@ -9,6 +9,7 @@ using Apps.XTRF.Smart.Models.Identifiers;
 using Apps.XTRF.Smart.Models.Requests.SmartJob;
 using Apps.XTRF.Smart.Models.Responses.File;
 using Apps.XTRF.Smart.Models.Responses.Job;
+using Apps.XTRF.Utils;
 using Blackbird.Applications.Sdk.Common;
 using Blackbird.Applications.Sdk.Common.Actions;
 using Blackbird.Applications.Sdk.Common.Invocation;
@@ -19,13 +20,9 @@ using RestSharp;
 namespace Apps.XTRF.Smart.Actions;
 
 [ActionList("Smart: jobs")]
-public class SmartJobActions : BaseFileActions
+public class SmartJobActions(InvocationContext invocationContext, IFileManagementClient fileManagementClient)
+    : BaseFileActions(invocationContext, fileManagementClient)
 {
-    public SmartJobActions(InvocationContext invocationContext, IFileManagementClient fileManagementClient) 
-        : base(invocationContext, fileManagementClient)
-    {
-    }
-
     #region Get
 
     [Action("Smart: Get job details", Description = "Get information about a smart job")]
@@ -73,7 +70,8 @@ public class SmartJobActions : BaseFileActions
     [Action("Smart: Upload delivered file to job", Description = "Upload a delivered file to a smart job")]
     public async Task UploadDeliveredFileToJob([ActionParameter] JobIdentifier jobIdentifier, 
         [ActionParameter] FileWrapper file,
-        [ActionParameter] SmartFileCategoryIdentifier category)
+        [ActionParameter] SmartFileCategoryIdentifier category,
+        [ActionParameter] UploadDeliveredFileToJobRequest input)
     {
         var uploadFileRequest = new XtrfRequest($"/v2/jobs/{jobIdentifier.JobId}/files/delivered/upload", Method.Post, 
             Creds);
@@ -89,7 +87,8 @@ public class SmartJobActions : BaseFileActions
                 new
                 {
                     category = category.Category,
-                    fileId = fileIdentifier.FileId
+                    fileId = fileIdentifier.FileId,
+                    languageCombinationIds = PayloadHelper.GenerateLanguageCombination(input.SourceLanguageId, input.TargetLanguageId)
                 }
             }
         });

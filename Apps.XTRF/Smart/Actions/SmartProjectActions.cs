@@ -270,19 +270,7 @@ public class SmartProjectActions(InvocationContext invocationContext, IFileManag
                         languageIds = input.LanguageId is not null
                             ? new[] { IntParser.Parse(input.LanguageId, nameof(input.LanguageId)) }
                             : null,
-                        languageCombinationIds = input.SourceLanguageId is not null
-                                                 && input.TargetLanguageId is not null
-                            ? new[]
-                            {
-                                new
-                                {
-                                    sourceLanguageId =
-                                        IntParser.Parse(input.SourceLanguageId, nameof(input.SourceLanguageId)),
-                                    targetLanguageId =
-                                        IntParser.Parse(input.TargetLanguageId, nameof(input.TargetLanguageId))
-                                }
-                            }
-                            : null
+                        languageCombinationIds = PayloadHelper.GenerateLanguageCombination(input.SourceLanguageId, input.TargetLanguageId)
                     }
                 }
             }, JsonConfig.Settings);
